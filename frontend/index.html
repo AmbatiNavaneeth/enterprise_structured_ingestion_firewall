@@ -1,0 +1,88 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enterprise Ingestion Firewall</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <div class="container">
+
+        <header>
+            <div class="logo">X</div>
+            <div>
+                <h1>Ingestion Firewall</h1>
+                <p>AI Structured Data Validation</p>
+            </div>
+        </header>
+
+        <main>
+            <section class="hero">
+                <span class="tag">ENTERPRISE AI</span>
+                <h2>Enterprise Ingestion Firewall</h2>
+                <p>
+                    Enter any message. The AI classifies its intent
+                    and returns data validated against a Pydantic schema.
+                </p>
+            </section>
+
+            <section class="input-section">
+
+                <label for="message">Your message</label>
+
+                <textarea
+                    id="message"
+                    placeholder="Enter a customer message..."
+                    rows="5"
+                ></textarea>
+
+                <div class="examples">
+                    <button class="example" data-message="Hi there!">
+                        Greeting
+                    </button>
+
+                    <button class="example" data-message="Where is my order?">
+                        Order tracking
+                    </button>
+
+                    <button class="example" data-message="My payment was deducted twice.">
+                        Payment issue
+                    </button>
+                </div>
+
+                <button id="submit">Analyze message</button>
+
+                <p id="status"></p>
+
+            </section>
+
+            <section class="result-section">
+
+                <div class="result-header">
+                    <div>
+                        <span class="tag">RESPONSE</span>
+                        <h3>Validated JSON</h3>
+                    </div>
+
+                    <button id="copy" disabled>Copy JSON</button>
+                </div>
+
+                <pre id="result">Your structured response will appear here...</pre>
+
+            </section>
+        </main>
+
+        <footer>
+            Built with FastAPI, Groq, Instructor and Pydantic
+        </footer>
+
+    </div>
+
+    <script src="script.js"></script>
+
+</body>
+</html>
