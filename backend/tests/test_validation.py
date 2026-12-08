@@ -1,6 +1,6 @@
 
 from pydantic import ValidationError
-from schemas import SupportAnalysis
+from app.schemas.ingestion import SupportAnalysis
 
 try:
     result = SupportAnalysis(

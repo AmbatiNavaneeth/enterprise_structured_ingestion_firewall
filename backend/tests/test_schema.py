@@ -1,6 +1,4 @@
-
-from schemas import SupportAnalysis
-
+from app.schemas.ingestion import SupportAnalysis
 result = SupportAnalysis(
     intent="account_closure",
     risk="high",

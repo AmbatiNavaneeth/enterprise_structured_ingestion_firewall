@@ -1,6 +1,4 @@
-
-from security import check_input
-
+from app.utils.security import check_input
 
 messages = [
     "I want to close my bank account.",

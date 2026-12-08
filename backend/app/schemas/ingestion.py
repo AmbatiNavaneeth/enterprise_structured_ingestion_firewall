@@ -1,0 +1,38 @@
+
+from pydantic import BaseModel, Field, ConfigDict
+from typing import Literal
+
+
+class CustomerRequest(BaseModel):
+    message: str = Field(min_length=5, max_length=5000)
+
+
+class SupportAnalysis(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    intent: Literal[
+        "account_closure",
+        "transaction_issue",
+        "account_access",
+        "fraud_report",
+        "general_query"
+    ]
+
+    risk: Literal["low", "medium", "high"]
+
+    priority: Literal["low", "normal", "urgent"]
+
+    amount: float | None = Field(default=None, gt=0)
+
+    currency: str | None = None
+
+
+class TokenMetadata(BaseModel):
+    input_tokens: int
+    output_tokens: int
+    total_tokens: int
+
+
+class IngestionResponse(BaseModel):
+    analysis: SupportAnalysis
+    token_metadata: TokenMetadata
