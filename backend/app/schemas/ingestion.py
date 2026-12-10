@@ -15,7 +15,8 @@ class SupportAnalysis(BaseModel):
         "transaction_issue",
         "account_access",
         "fraud_report",
-        "general_query"
+        "general_query",
+        "out_of_scope"
     ]
 
     risk: Literal["low", "medium", "high"]
@@ -35,4 +36,5 @@ class TokenMetadata(BaseModel):
 
 class IngestionResponse(BaseModel):
     analysis: SupportAnalysis
+    answer: str
     token_metadata: TokenMetadata

@@ -1,18 +1,19 @@
 # Enterprise Structured Ingestion Firewall
 
-An AI-powered customer message processing system that converts unstructured text into structured, validated JSON using Groq, Instructor, Pydantic, and FastAPI.
+An AI-powered customer support assistant that converts customer messages into structured, validated data and generates helpful responses using Groq, Instructor, Pydantic, and FastAPI.
 
-The application includes a web-based dashboard where users can submit customer messages, analyze them using an LLM, and view validated structured responses.
+The application analyzes customer intent, identifies risk and priority, and generates context-aware responses. It also detects unrelated questions and politely rejects them.
 
 ## Features
 
 - **AI-powered classification:** Extracts customer intent, risk, priority, amount, and currency.
-- **Structured outputs:** Uses Instructor and Pydantic to enforce a defined response schema.
+- **Structured outputs:** Uses Instructor and Pydantic to validate LLM responses.
+- **AI response generation:** Generates customer-friendly responses using a second LLM call.
+- **Out-of-scope detection:** Identifies unrelated questions and rejects them without making a second LLM call.
 - **Input security:** Basic pattern-based prompt injection detection.
-- **Token tracking:** Calculates approximate input and output token counts.
+- **Token tracking:** Calculates approximate input and output tokens across both LLM calls.
 - **REST API:** FastAPI endpoint for processing customer messages.
 - **Interactive dashboard:** HTML, CSS, and JavaScript frontend.
-- **JSON response:** Displays and allows copying the structured response.
 - **Modular architecture:** Separates schemas, services, utilities, and API logic.
 
 ## Screenshots
@@ -80,7 +81,8 @@ enterprise_structured_ingestion_firewall/
 │   │   │
 │   │   ├── services/
 │   │   │   ├── __init__.py
-│   │   │   └── llm_service.py
+│   │   │   ├── llm_service.py
+│   │   │   └── response_service.py
 │   │   │
 │   │   └── utils/
 │   │       ├── __init__.py
@@ -102,13 +104,6 @@ enterprise_structured_ingestion_firewall/
 │   └── script.js
 │
 ├── screenshots/
-│   ├── enterprise_dashboard.png
-│   ├── request1.png
-│   ├── request2.png
-│   ├── request3.png
-│   ├── response1.png
-│   ├── response2.png
-│   └── response3.png
 │
 ├── LEARNING_NOTES.md
 ├── README.md
@@ -117,15 +112,38 @@ enterprise_structured_ingestion_firewall/
 
 ## How It Works
 
-1. The user enters a customer message through the frontend.
-2. JavaScript sends the message to the FastAPI `/analyze` endpoint.
+The application uses two LLM calls with the same Groq model, each performing a different task.
+
+1. The user submits a customer message.
+2. FastAPI receives the message through the `/analyze` endpoint.
 3. The backend checks the input using the security filter.
-4. Instructor sends the message to the Groq LLM.
-5. The LLM extracts the required information into the Pydantic schema.
-6. Pydantic validates the generated structured response.
-7. The backend calculates approximate token usage.
-8. FastAPI returns the validated JSON response.
-9. The frontend displays the response and provides a copy option.
+4. The first LLM call identifies the customer's intent, risk, priority, amount, and currency.
+5. Instructor and Pydantic validate the structured output.
+6. The backend checks whether the request is related to customer support.
+7. If the request is unrelated, the application returns a predefined rejection message without making another LLM call.
+8. If the request is valid, the second LLM call generates a natural-language response using the original message and structured analysis.
+9. The backend calculates approximate token usage for the LLM calls.
+10. FastAPI returns the analysis, generated answer, and token metadata.
+
+### LLM Responsibilities
+
+| LLM Call | Responsibility |
+|---|---|
+| First Call | Intent classification and structured data extraction |
+| Second Call | Context-aware customer response generation |
+
+Both calls currently use the same model configured in `config.py`.
+
+## Supported Intents
+
+| Intent | Description |
+|---|---|
+| `account_closure` | Account closure requests |
+| `transaction_issue` | Payment failures, duplicate charges, and refunds |
+| `account_access` | Login and account access problems |
+| `fraud_report` | Suspicious transactions and fraud reports |
+| `general_query` | General customer-support questions |
+| `out_of_scope` | Questions unrelated to customer support |
 
 ## API Endpoints
 
@@ -137,19 +155,19 @@ Checks whether the backend is running.
 
 ```json
 {
-  "message": "Enterprise Ingestion Firewall is running"
+  "message": "AI Customer Support Assistant is running"
 }
 ```
 
 ### POST /analyze
 
-Processes a customer message and returns structured data.
+Analyzes a customer message and generates a support response.
 
 **Example request:**
 
 ```json
 {
-  "message": "My payment was deducted twice."
+  "message": "I was charged twice for the same transaction. Can you help me?"
 }
 ```
 
@@ -164,15 +182,38 @@ Processes a customer message and returns structured data.
     "amount": null,
     "currency": null
   },
+  "answer": "I'm sorry to hear that you were charged twice. Could you please share the transaction date and amount so I can guide you further?",
   "token_metadata": {
-    "input_tokens": 120,
-    "output_tokens": 35,
-    "total_tokens": 155
+    "input_tokens": 215,
+    "output_tokens": 103,
+    "total_tokens": 318
   }
 }
 ```
 
-*Example values are illustrative. Actual classifications and token counts depend on the request and model response.*
+*Example values are illustrative. Actual classifications, answers, and token counts depend on the request and model response.*
+
+### Out-of-Scope Example
+
+**Request:**
+
+```json
+{
+  "message": "Give Python code for Two Sum."
+}
+```
+
+The application identifies the request as `out_of_scope` and returns a predefined rejection message without calling the response-generation LLM.
+
+## Token Tracking
+
+The application uses `tiktoken` with the `cl100k_base` tokenizer to estimate token usage.
+
+For customer-support requests, it combines the estimated input and output tokens from both LLM calls.
+
+For out-of-scope requests, only the first LLM call is made, so only its estimated token usage is counted.
+
+**Note:** These are approximate token counts, not exact Groq billing or provider-reported usage figures.
 
 ## Setup Instructions
 
@@ -271,19 +312,22 @@ python backend/tests/test_instructor.py
 
 - Customer messages are treated as untrusted input.
 - Basic regex patterns detect selected prompt injection phrases.
-- The system prompt instructs the LLM not to follow instructions contained in customer messages.
+- The system prompt instructs the LLM not to follow instructions inside customer messages.
 - Pydantic validates the structure and allowed values of the model response.
 - Suspicious inputs matching configured patterns are rejected before reaching the LLM.
+- Out-of-scope requests are rejected before response generation.
 
-**Limitation:** The regex security filter is a basic demonstration and does not provide comprehensive prompt injection protection. Additional security controls are required before production use.
+**Limitation:** The regex security filter and LLM-based intent classification are basic guardrails. They do not guarantee complete protection against prompt injection or incorrect classifications. Additional security controls are required before production use.
 
 ## Future Improvements
 
 - Stronger prompt injection detection.
+- Conversation memory and chat history.
+- React-based frontend integration.
+- Separate models for classification and response generation.
 - Authentication and authorization.
 - Rate limiting and request size controls.
 - Improved logging and monitoring.
-- More comprehensive automated testing.
 - Accurate provider-side token usage and cost tracking.
 - Production deployment of the frontend and backend.
 
