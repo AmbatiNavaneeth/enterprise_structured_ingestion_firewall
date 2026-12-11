@@ -6,3 +6,5 @@ groq
 python-dotenv
 tiktoken
 pytest
+psycopg[binary]
+pg8000

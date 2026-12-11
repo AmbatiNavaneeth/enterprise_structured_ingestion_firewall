@@ -5,6 +5,7 @@ from typing import Literal
 
 class CustomerRequest(BaseModel):
     message: str = Field(min_length=5, max_length=5000)
+    conversation_id: str | None = None
 
 
 class SupportAnalysis(BaseModel):
@@ -35,6 +36,7 @@ class TokenMetadata(BaseModel):
 
 
 class IngestionResponse(BaseModel):
+    conversation_id: str
     analysis: SupportAnalysis
     answer: str
     token_metadata: TokenMetadata

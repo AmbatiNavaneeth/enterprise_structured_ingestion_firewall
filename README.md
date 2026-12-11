@@ -1,20 +1,118 @@
 # Enterprise Structured Ingestion Firewall
 
-An AI-powered customer support assistant that converts customer messages into structured, validated data and generates helpful responses using Groq, Instructor, Pydantic, and FastAPI.
+An AI-powered customer support assistant built step by step through multiple development phases using FastAPI, Groq, Instructor, Pydantic and Python.
 
-The application analyzes customer intent, identifies risk and priority, and generates context-aware responses. It also detects unrelated questions and politely rejects them.
+The goal is to build a secure AI system that understands customer messages, extracts structured information, generates helpful responses and gradually gains more advanced AI capabilities.
 
-## Features
+## Project Progress
 
-- **AI-powered classification:** Extracts customer intent, risk, priority, amount, and currency.
-- **Structured outputs:** Uses Instructor and Pydantic to validate LLM responses.
-- **AI response generation:** Generates customer-friendly responses using a second LLM call.
-- **Out-of-scope detection:** Identifies unrelated questions and rejects them without making a second LLM call.
-- **Input security:** Basic pattern-based prompt injection detection.
-- **Token tracking:** Calculates approximate input and output tokens across both LLM calls.
-- **REST API:** FastAPI endpoint for processing customer messages.
-- **Interactive dashboard:** HTML, CSS, and JavaScript frontend.
-- **Modular architecture:** Separates schemas, services, utilities, and API logic.
+| Phase | Description | Status |
+|---|---|---|
+| Phase 1 | Structured Ingestion & Input Security | Completed |
+| Phase 2 | AI Customer Support Workflow | Completed |
+| Phase 3 | Conversation Memory | Planned |
+| Phase 4 onwards | Advanced AI Capabilities | Upcoming |
+
+---
+
+## Phase 1 – Structured Ingestion & Input Security
+
+**Goal:** Convert unstructured customer messages into structured and validated JSON data.
+
+### Features
+
+- FastAPI backend for handling customer requests.
+- Groq integration for LLM connectivity.
+- Instructor for structured LLM outputs.
+- Pydantic for validating extracted data.
+- Basic regex-based prompt injection detection.
+- Token counting using `tiktoken`.
+- HTML, CSS and JavaScript frontend.
+- REST API integration.
+
+### Workflow
+
+1. Customer submits a message through the frontend.
+2. FastAPI receives the request.
+3. Security checks inspect the input.
+4. Groq processes the customer message.
+5. Instructor converts the LLM output into structured data.
+6. Pydantic validates the response.
+7. Token usage is estimated.
+8. The backend returns structured JSON.
+
+### Concepts Learned
+
+- LLM fundamentals
+- Prompt engineering
+- Structured outputs
+- Pydantic validation
+- Instructor
+- FastAPI
+- Prompt injection basics
+- Tokenization using tiktoken
+- CORS
+
+---
+
+## Phase 2 – AI Customer Support Workflow
+
+**Goal:** Make the application understand customer intent and generate meaningful customer support responses.
+
+### Features
+
+- Customer intent classification.
+- Risk and priority identification.
+- Extraction of transaction amount and currency.
+- Context-aware response generation.
+- Out-of-scope request detection.
+- Skipping unnecessary LLM calls for unrelated requests.
+- Combined token estimation across LLM calls.
+
+### Workflow
+
+The application uses two LLM calls with the same Groq model, but each call performs a different task.
+
+1. Customer submits a support message.
+2. The backend checks the input using the security filter.
+3. The first LLM call identifies the customer's intent, risk, priority, amount and currency.
+4. Instructor and Pydantic validate the structured output.
+5. The backend checks whether the request is related to customer support.
+6. If the request is unrelated, a predefined rejection message is returned without making the second LLM call.
+7. If the request is valid, the second LLM call generates a customer-friendly response using the original message and structured analysis.
+8. Token usage is estimated.
+9. The API returns the analysis, generated answer and token metadata.
+
+### Supported Intents
+
+| Intent | Description |
+|---|---|
+| `account_closure` | Account closure requests |
+| `transaction_issue` | Payment failures, duplicate charges and refunds |
+| `account_access` | Login and account access problems |
+| `fraud_report` | Suspicious transactions and fraud reports |
+| `general_query` | General customer support questions |
+| `out_of_scope` | Questions unrelated to customer support |
+
+### LLM Responsibilities
+
+| LLM Call | Responsibility |
+|---|---|
+| First Call | Intent classification and structured data extraction |
+| Second Call | Context-aware customer response generation |
+
+Both calls currently use the same model configured in `config.py`.
+
+### Token Tracking
+
+- Uses `tiktoken` with the `cl100k_base` tokenizer.
+- Estimates input and output tokens.
+- Combines estimated usage from both LLM calls.
+- Out-of-scope requests only count the first LLM call because the second call is skipped.
+
+**Note:** Token counts are approximate estimates, not exact Groq billing figures.
+
+---
 
 ## Screenshots
 
@@ -50,6 +148,8 @@ The application analyzes customer intent, identifies risk and priority, and gene
 
 ![Response 3](screenshots/response3.png)
 
+---
+
 ## Tech Stack
 
 | Component | Technology |
@@ -63,6 +163,8 @@ The application analyzes customer intent, identifies risk and priority, and gene
 | Frontend | HTML, CSS, JavaScript |
 | API Testing | Swagger UI |
 | Testing | Python test scripts |
+
+---
 
 ## Project Structure
 
@@ -110,40 +212,7 @@ enterprise_structured_ingestion_firewall/
 └── .gitignore
 ```
 
-## How It Works
-
-The application uses two LLM calls with the same Groq model, each performing a different task.
-
-1. The user submits a customer message.
-2. FastAPI receives the message through the `/analyze` endpoint.
-3. The backend checks the input using the security filter.
-4. The first LLM call identifies the customer's intent, risk, priority, amount, and currency.
-5. Instructor and Pydantic validate the structured output.
-6. The backend checks whether the request is related to customer support.
-7. If the request is unrelated, the application returns a predefined rejection message without making another LLM call.
-8. If the request is valid, the second LLM call generates a natural-language response using the original message and structured analysis.
-9. The backend calculates approximate token usage for the LLM calls.
-10. FastAPI returns the analysis, generated answer, and token metadata.
-
-### LLM Responsibilities
-
-| LLM Call | Responsibility |
-|---|---|
-| First Call | Intent classification and structured data extraction |
-| Second Call | Context-aware customer response generation |
-
-Both calls currently use the same model configured in `config.py`.
-
-## Supported Intents
-
-| Intent | Description |
-|---|---|
-| `account_closure` | Account closure requests |
-| `transaction_issue` | Payment failures, duplicate charges, and refunds |
-| `account_access` | Login and account access problems |
-| `fraud_report` | Suspicious transactions and fraud reports |
-| `general_query` | General customer-support questions |
-| `out_of_scope` | Questions unrelated to customer support |
+---
 
 ## API Endpoints
 
@@ -191,7 +260,7 @@ Analyzes a customer message and generates a support response.
 }
 ```
 
-*Example values are illustrative. Actual classifications, answers, and token counts depend on the request and model response.*
+*Example values are illustrative. Actual classifications, answers and token counts depend on the request and model response.*
 
 ### Out-of-Scope Example
 
@@ -205,15 +274,7 @@ Analyzes a customer message and generates a support response.
 
 The application identifies the request as `out_of_scope` and returns a predefined rejection message without calling the response-generation LLM.
 
-## Token Tracking
-
-The application uses `tiktoken` with the `cl100k_base` tokenizer to estimate token usage.
-
-For customer-support requests, it combines the estimated input and output tokens from both LLM calls.
-
-For out-of-scope requests, only the first LLM call is made, so only its estimated token usage is counted.
-
-**Note:** These are approximate token counts, not exact Groq billing or provider-reported usage figures.
+---
 
 ## Setup Instructions
 
@@ -274,6 +335,8 @@ Open the application:
 
 Keep both terminals running while using the application.
 
+---
+
 ## Testing
 
 Run the following commands from the project root.
@@ -308,28 +371,34 @@ Run the Instructor integration test (requires a working Groq API key):
 python backend/tests/test_instructor.py
 ```
 
+---
+
 ## Security Considerations
 
 - Customer messages are treated as untrusted input.
 - Basic regex patterns detect selected prompt injection phrases.
-- The system prompt instructs the LLM not to follow instructions inside customer messages.
-- Pydantic validates the structure and allowed values of the model response.
+- System prompts instruct the LLM not to follow instructions inside customer messages.
+- Pydantic validates the structure and allowed values of model responses.
 - Suspicious inputs matching configured patterns are rejected before reaching the LLM.
 - Out-of-scope requests are rejected before response generation.
 
 **Limitation:** The regex security filter and LLM-based intent classification are basic guardrails. They do not guarantee complete protection against prompt injection or incorrect classifications. Additional security controls are required before production use.
 
-## Future Improvements
+---
 
-- Stronger prompt injection detection.
-- Conversation memory and chat history.
+## Upcoming Development
+
+- Phase 3 – Conversation memory and chat history.
 - React-based frontend integration.
+- Stronger prompt injection detection.
 - Separate models for classification and response generation.
 - Authentication and authorization.
 - Rate limiting and request size controls.
 - Improved logging and monitoring.
 - Accurate provider-side token usage and cost tracking.
-- Production deployment of the frontend and backend.
+- Production deployment of frontend and backend.
+
+---
 
 ## Author
 
