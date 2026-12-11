@@ -1,8 +1,10 @@
 # Enterprise Structured Ingestion Firewall
 
-An AI-powered customer support assistant built step by step through multiple development phases using FastAPI, Groq, Instructor, Pydantic and Python.
+### Nexora AI – Intelligent Customer Conversations
 
-The goal is to build a secure AI system that understands customer messages, extracts structured information, generates helpful responses and gradually gains more advanced AI capabilities.
+An AI-powered customer support assistant built step by step through multiple development phases using FastAPI, Groq, Instructor, Pydantic, Python, React and Supabase.
+
+The goal is to build a secure AI system that understands customer messages, extracts structured information, generates helpful responses, maintains conversation memory and gradually gains more advanced AI capabilities.
 
 ## Project Progress
 
@@ -10,8 +12,9 @@ The goal is to build a secure AI system that understands customer messages, extr
 |---|---|---|
 | Phase 1 | Structured Ingestion & Input Security | Completed |
 | Phase 2 | AI Customer Support Workflow | Completed |
-| Phase 3 | Conversation Memory | Planned |
-| Phase 4 onwards | Advanced AI Capabilities | Upcoming |
+| Phase 3 | Conversation Memory | Completed |
+| Phase 4 | Frontend Development & Cloud Deployment | Completed |
+| Phase 5 onwards | Advanced AI Capabilities | Upcoming |
 
 ---
 
@@ -114,13 +117,162 @@ Both calls currently use the same model configured in `config.py`.
 
 ---
 
+## Phase 3 – Conversation Memory
+
+**Goal:** Enable the AI assistant to remember previous messages and maintain context across conversations.
+
+### Features
+
+- Persistent conversation storage using Supabase PostgreSQL.
+- Separate conversations and messages tables.
+- Automatic conversation creation.
+- Saving customer and AI messages.
+- Retrieving previous conversation messages.
+- Context-aware follow-up responses.
+- Loading previous conversations.
+- Retrieving the last 12 messages as context for LLM calls.
+
+### Workflow
+
+1. Customer submits a message.
+2. The backend identifies an existing conversation or creates a new one.
+3. Previous conversation messages are retrieved from Supabase.
+4. The current customer message is saved.
+5. Conversation history is passed to the LLM for contextual analysis.
+6. The AI generates a response using the current message and previous context.
+7. The AI response is saved in the database.
+8. The response is returned to the frontend.
+
+### Database Structure
+
+**Conversations Table**
+
+Stores conversation information.
+
+- Conversation ID
+- Conversation title
+- Created timestamp
+- Updated timestamp
+
+**Messages Table**
+
+Stores individual conversation messages.
+
+- Message ID
+- Conversation ID
+- Message role (user or assistant)
+- Message content
+- Created timestamp
+
+### Concepts Learned
+
+- PostgreSQL
+- Supabase
+- Database integration with FastAPI
+- SQL queries
+- Foreign key relationships
+- Persistent conversation memory
+- Context management
+- Conversation history retrieval
+
+---
+
+## Phase 4 – Frontend Development & Cloud Deployment
+
+**Goal:** Transform the backend prototype into a complete web application and make it accessible online.
+
+The application was rebranded as **Nexora AI – Intelligent Customer Conversations.**
+
+### Frontend Development
+
+Built a new React application using Vite.
+
+**1. Landing Page**
+
+- Premium SaaS-style landing page.
+- Nexora AI branding and product introduction.
+- Animated hero section.
+- Navigation and call-to-action sections.
+- Entry point to the AI customer support workspace.
+
+**2. Chat Workspace**
+
+- Three-column chat interface.
+- Conversation sidebar for accessing previous conversations.
+- Central chat area for customer and AI interactions.
+- AI Insights panel displaying relevant information.
+- Message composer fixed at the bottom.
+- Scrollable message section.
+- Integration with the FastAPI backend.
+
+### Backend Deployment
+
+Deployed the FastAPI application using Render.
+
+- Hosted FastAPI backend.
+- Configured production environment variables.
+- Connected Supabase PostgreSQL.
+- Configured CORS for the deployed frontend.
+- Exposed REST API endpoints.
+
+### Frontend Deployment
+
+Deployed the React application using Vercel.
+
+- Production React build using Vite.
+- Configured production backend API URL.
+- Configured client-side routing using Vercel rewrites.
+- Connected GitHub for automatic deployments.
+
+### Database Deployment
+
+Used Supabase PostgreSQL as the hosted database.
+
+- Persistent conversation storage.
+- Database connectivity from Render.
+- Conversation and message retrieval.
+
+### Live Application
+
+**Nexora AI – Intelligent Customer Conversations**
+
+- Frontend: https://nexora-ai-wheat-tau.vercel.app
+- Backend: https://nexora-ai-backend-u6lb.onrender.com
+
+### Production Testing
+
+Verified the following:
+
+- Frontend loads through the production URL.
+- Chat interface communicates with the deployed backend.
+- AI generates customer support responses.
+- Out-of-scope requests are rejected.
+- Conversation history is stored in Supabase.
+- Follow-up questions use previous conversation context.
+- Frontend and backend communicate successfully through CORS.
+
+### Concepts Learned
+
+- React and Vite
+- React Router
+- Frontend and backend integration
+- Environment variables
+- Git and GitHub deployment workflow
+- Vercel
+- Render
+- Supabase cloud database
+- CORS configuration
+- Production debugging and testing
+
+---
+
 ## Screenshots
 
-### Application Dashboard
+### Phase 1 – Application Dashboard
 
 ![Enterprise Dashboard](screenshots/enterprise_dashboard.png)
 
-### Request Examples
+### Phase 1 – Request Examples
 
 **Request 1 – Normal Customer Message**
 
@@ -134,7 +286,7 @@ Both calls currently use the same model configured in `config.py`.
 
 ![Request 3](screenshots/request3.png)
 
-### API Responses
+### Phase 1 – API Responses
 
 **Response 1 – Structured Customer Analysis**
 
@@ -148,7 +300,13 @@ Both calls currently use the same model configured in `config.py`.
 
 ![Response 3](screenshots/response3.png)
 
----
+### Phase 4 – Nexora AI Landing Page
+
+![Response 4](screenshots/landingpage.png)
+![Response 4](screenshots/landingpage2.png)
+
+### Phase 4 – Nexora AI Chat Workspace
+![Response 4](screenshots/chat.png)
 
 ## Tech Stack
 
@@ -160,9 +318,16 @@ Both calls currently use the same model configured in `config.py`.
 | LLM Integration | Instructor |
 | Data Validation | Pydantic |
 | Token Counting | tiktoken |
-| Frontend | HTML, CSS, JavaScript |
-| API Testing | Swagger UI |
+| Frontend | React.js |
+| Frontend Build Tool | Vite |
+| Styling | CSS |
+| Database | Supabase PostgreSQL |
+| Database Driver | pg8000 |
+| API Testing | Swagger UI / REST APIs |
 | Testing | Python test scripts |
+| Version Control | Git and GitHub |
+| Frontend Deployment | Vercel |
+| Backend Deployment | Render |
 
 ---
 
@@ -176,6 +341,7 @@ enterprise_structured_ingestion_firewall/
 │   │   ├── __init__.py
 │   │   ├── main.py
 │   │   ├── config.py
+│   │   ├── database.py
 │   │   │
 │   │   ├── schemas/
 │   │   │   ├── __init__.py
@@ -197,6 +363,7 @@ enterprise_structured_ingestion_firewall/
 │   │   ├── test_security.py
 │   │   └── test_validation.py
 │   │
+│   ├── migrate_sqlite_to_supabase.py
 │   ├── .env
 │   └── requirements.txt
 │
@@ -204,6 +371,21 @@ enterprise_structured_ingestion_firewall/
 │   ├── index.html
 │   ├── style.css
 │   └── script.js
+│
+├── nexora-frontend/
+│   ├── src/
+│   │   ├── App.jsx
+│   │   ├── Chat.jsx
+│   │   ├── App.css
+│   │   ├── Chat.css
+│   │   ├── index.css
+│   │   └── main.jsx
+│   │
+│   ├── public/
+│   ├── index.html
+│   ├── package.json
+│   ├── vercel.json
+│   └── .env
 │
 ├── screenshots/
 │
@@ -228,6 +410,14 @@ Checks whether the backend is running.
 }
 ```
 
+### GET /conversations
+
+Retrieves the available conversation history.
+
+### GET /conversations/{conversation_id}/messages
+
+Retrieves messages belonging to a particular conversation.
+
 ### POST /analyze
 
 Analyzes a customer message and generates a support response.
@@ -236,7 +426,8 @@ Analyzes a customer message and generates a support response.
 
 ```json
 {
-  "message": "I was charged twice for the same transaction. Can you help me?"
+  "message": "I was charged twice for the same transaction. Can you help me?",
+  "conversation_id": null
 }
 ```
 
@@ -244,6 +435,7 @@ Analyzes a customer message and generates a support response.
 
 ```json
 {
+  "conversation_id": "example-conversation-id",
   "analysis": {
     "intent": "transaction_issue",
     "risk": "medium",
@@ -268,7 +460,8 @@ Analyzes a customer message and generates a support response.
 
 ```json
 {
-  "message": "Give Python code for Two Sum."
+  "message": "Give Python code for Two Sum.",
+  "conversation_id": null
 }
 ```
 
@@ -278,7 +471,7 @@ The application identifies the request as `out_of_scope` and returns a predefine
 
 ## Setup Instructions
 
-### 1. Clone the repository
+### 1. Clone the Repository
 
 ```bash
 git clone https://github.com/AmbatiNavaneeth/enterprise_structured_ingestion_firewall.git
@@ -286,25 +479,38 @@ git clone https://github.com/AmbatiNavaneeth/enterprise_structured_ingestion_fir
 cd enterprise_structured_ingestion_firewall
 ```
 
-### 2. Install dependencies
+### 2. Backend Setup
 
 ```bash
-python -m pip install -r backend/requirements.txt
+python -m venv venv
 ```
 
-### 3. Configure environment variables
+Activate the virtual environment.
+
+**Windows:**
+
+```powershell
+venv\Scripts\activate
+```
+
+Install dependencies:
+
+```bash
+pip install -r backend/requirements.txt
+```
+
+### 3. Configure Backend Environment Variables
 
 Create a `.env` file inside the `backend/` directory.
 
-Add your Groq API key:
-
 ```env
 GROQ_API_KEY=your_groq_api_key
+DATABASE_URL=your_supabase_postgresql_connection_url
 ```
 
-Never commit your actual API key.
+Never commit actual API keys or database credentials.
 
-### 4. Start the backend
+### 4. Start the Backend
 
 Run this command from the project root:
 
@@ -320,20 +526,45 @@ Swagger API documentation:
 
 `http://127.0.0.1:8000/docs`
 
-### 5. Start the frontend
+### 5. Start the Original Frontend (Phase 1)
 
-Open a second terminal:
+Open another terminal:
 
 ```bash
 cd frontend
 python -m http.server 5500
 ```
 
-Open the application:
+Open:
 
 `http://127.0.0.1:5500`
 
-Keep both terminals running while using the application.
+### 6. Start the Nexora AI React Frontend (Phase 4)
+
+Open another terminal from the project root:
+
+```bash
+cd nexora-frontend
+npm install
+```
+
+Create a `.env` file inside `nexora-frontend/`:
+
+```env
+VITE_API_URL=http://localhost:8000
+```
+
+Start the frontend:
+
+```bash
+npm run dev
+```
+
+Frontend URL:
+
+`http://localhost:5173`
+
+Keep the backend and the frontend terminals running while using the application.
 
 ---
 
@@ -382,26 +613,34 @@ python backend/tests/test_instructor.py
 - Suspicious inputs matching configured patterns are rejected before reaching the LLM.
 - Out-of-scope requests are rejected before response generation.
 
-**Limitation:** The regex security filter and LLM-based intent classification are basic guardrails. They do not guarantee complete protection against prompt injection or incorrect classifications. Additional security controls are required before production use.
+**Current limitation:** Authentication and user-specific conversation isolation have not yet been implemented. Conversation history is currently shared across users. The regex security filter and LLM-based intent classification are basic guardrails and do not guarantee complete protection against prompt injection or incorrect classifications.
+
+Additional security controls are required before public multi-user production use.
 
 ---
 
 ## Upcoming Development
 
-- Phase 3 – Conversation memory and chat history.
-- React-based frontend integration.
+- User authentication and authorization.
+- User-specific conversation ownership and isolation.
 - Stronger prompt injection detection.
 - Separate models for classification and response generation.
-- Authentication and authorization.
-- Rate limiting and request size controls.
+- Advanced AI capabilities.
 - Improved logging and monitoring.
 - Accurate provider-side token usage and cost tracking.
-- Production deployment of frontend and backend.
+- Rate limiting and request size controls.
+- Advanced analytics and monitoring dashboard.
 
 ---
 
 ## Author
 
-**Ambati Navaneeth**
+**Navaneeth Ambati**
+
+B.Tech – Information Technology | 2026 Graduate
 
 GitHub: [AmbatiNavaneeth](https://github.com/AmbatiNavaneeth)
+
+---
+
+*Built step by step as part of an 8-week AI engineering learning journey.*
