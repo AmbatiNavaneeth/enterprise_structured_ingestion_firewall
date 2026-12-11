@@ -13,8 +13,15 @@
   box-sizing: border-box;
 }
 
-body {
+html,
+body,
+#root {
+  width: 100%;
+  min-height: 100%;
   margin: 0;
+}
+
+body {
   min-width: 320px;
   min-height: 100vh;
 }
@@ -28,11 +35,15 @@ button {
   cursor: pointer;
 }
 
+/* Main application layout */
+
 .nexora-app {
   display: grid;
-  grid-template-columns: 260px minmax(400px, 1fr) 310px;
+  grid-template-columns: 260px minmax(0, 1fr) 310px;
   width: 100%;
-  min-height: 100vh;
+  height: 100vh;
+  min-height: 0;
+  overflow: hidden;
   background: #f8f7fc;
   color: #29213f;
 }
@@ -42,7 +53,9 @@ button {
 .chat-sidebar {
   display: flex;
   flex-direction: column;
-  min-height: 100vh;
+  height: 100vh;
+  min-height: 0;
+  overflow-y: auto;
   padding: 27px 18px 18px;
   background: #ffffff;
   border-right: 1px solid #ebe7f2;
@@ -229,9 +242,11 @@ button {
 .chat-main {
   display: flex;
   flex-direction: column;
+  height: 100vh;
   min-width: 0;
-  min-height: 100vh;
-  padding: 34px clamp(22px, 4vw, 58px) 20px;
+  min-height: 0;
+  overflow: hidden;
+  padding: 25px clamp(22px, 4vw, 58px) 15px;
   background:
     radial-gradient(ellipse at 50% 0%, #f0eaff 0%, transparent 45%),
     #fbfaff;
@@ -242,6 +257,7 @@ button {
   align-items: flex-start;
   justify-content: space-between;
   gap: 15px;
+  flex-shrink: 0;
   padding-bottom: 25px;
   border-bottom: 1px solid #eeeaf5;
 }
@@ -290,8 +306,12 @@ button {
 
 .messages-area {
   flex: 1;
-  min-height: 250px;
-  padding: 30px 0;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 25px 0;
+  scrollbar-width: thin;
+  scrollbar-color: #d8cdec transparent;
 }
 
 .welcome-state {
@@ -299,7 +319,7 @@ button {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  min-height: 440px;
+  min-height: 100%;
   max-width: 540px;
   margin: 0 auto;
   text-align: center;
@@ -482,11 +502,18 @@ button {
 }
 
 @keyframes typing {
-  0%, 60%, 100% { opacity: .4; transform: translateY(0); }
-  30% { opacity: 1; transform: translateY(-4px); }
+  0%, 60%, 100% {
+    opacity: .4;
+    transform: translateY(0);
+  }
+
+  30% {
+    opacity: 1;
+    transform: translateY(-4px);
+  }
 }
 
-/* Composer */
+/* Composer - stays at bottom */
 
 .error-message {
   margin: 0 0 12px;
@@ -501,7 +528,10 @@ button {
 .composer-area {
   width: 100%;
   max-width: 780px;
+  flex-shrink: 0;
   margin: 0 auto;
+  padding: 10px 0 0;
+  background: #fbfaff;
 }
 
 .message-composer {
@@ -573,7 +603,9 @@ button {
   display: flex;
   flex-direction: column;
   gap: 14px;
-  min-height: 100vh;
+  height: 100vh;
+  min-height: 0;
+  overflow-y: auto;
   padding: 31px 19px 18px;
   border-left: 1px solid #ebe7f2;
   background: #ffffff;
@@ -751,18 +783,34 @@ button {
   font-size: 10px;
 }
 
-/* Responsive */
+/* Medium screens */
 
 @media (max-width: 1100px) {
   .nexora-app {
-    grid-template-columns: 220px minmax(350px, 1fr);
+    grid-template-columns: 220px minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) minmax(180px, 30vh);
+    height: 100vh;
+  }
+
+  .chat-sidebar {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .chat-main {
+    grid-column: 2;
+    grid-row: 1;
+    height: 100%;
   }
 
   .insights-panel {
     grid-column: 1 / -1;
+    grid-row: 2;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    min-height: auto;
+    height: auto;
+    min-height: 0;
+    overflow-y: auto;
     border-top: 1px solid #ebe7f2;
     border-left: 0;
   }
@@ -777,14 +825,23 @@ button {
   }
 }
 
+/* Mobile screens */
+
 @media (max-width: 700px) {
   .nexora-app {
     display: flex;
     flex-direction: column;
+    width: 100%;
+    height: auto;
+    min-height: 100vh;
+    overflow: visible;
   }
 
   .chat-sidebar {
+    width: 100%;
+    height: auto;
     min-height: auto;
+    overflow: visible;
     padding: 15px;
     border-right: 0;
     border-bottom: 1px solid #ebe7f2;
@@ -808,7 +865,9 @@ button {
   }
 
   .chat-main {
-    min-height: 650px;
+    width: 100%;
+    height: 75vh;
+    min-height: 550px;
     padding: 22px 16px;
   }
 
@@ -835,14 +894,21 @@ button {
 
   .insights-panel {
     display: flex;
+    width: 100%;
+    height: auto;
     min-height: auto;
+    overflow: visible;
     padding: 22px 16px;
+    border-top: 1px solid #ebe7f2;
+    border-left: 0;
   }
 
   .insights-footer {
     margin-top: 8px;
   }
 }
+
+/* Reduced motion accessibility */
 
 @media (prefers-reduced-motion: reduce) {
   *,
