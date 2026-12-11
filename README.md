@@ -302,11 +302,16 @@ Verified the following:
 
 ### Phase 4 – Nexora AI Landing Page
 
-![Response 4](screenshots/landingpage.png)
-![Response 4](screenshots/landingpage2.png)
+<p align="center">
+  <img src="./screenshots/landingpage.png" width="100%" alt="Nexora AI Landing Page"/>
+  <img src="./screenshots/landingpage2.png" width="100%" alt="Nexora AI Landing Page - Section 2"/>
+</p>
 
 ### Phase 4 – Nexora AI Chat Workspace
-![Response 4](screenshots/chat.png)
+
+<p align="center">
+  <img src="./screenshots/chat.png" width="100%" alt="Nexora AI Chat Workspace"/>
+</p>
 
 ## Tech Stack
 
